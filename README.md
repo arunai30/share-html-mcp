@@ -1,7 +1,15 @@
 # share/artifacts MCP server
 
-Publish agent-created HTML artifacts and receive a shareable URL. The npm
-package remains `@aiformasses/mcp-server` for compatibility.
+Use your agent to publish an HTML report or slide deck and update it at the
+same link. New artifacts are private to the owner by default. Both the hosted
+connection and the local npm package use the Share Artifacts service.
+
+[Try a five-slide update](https://shareartifacts.dev/presentations/gallery/growth-update)
+before connecting. Open **Read the whole request** to compare the fictional
+notes with the slides. Subscriptions grew 11%. Do the notes establish why?
+You can draft locally without an account. [Check the publishing allowance](https://shareartifacts.dev/pricing)
+before saving to the service. To try the connector format,
+[preview a two-slide deck locally](#preview-a-deck-before-publishing).
 
 ## Preferred: connect your agent
 
@@ -10,6 +18,12 @@ Give your agent the public
 remote MCP, browser authorization, and CIMD or DCR can configure the hosted connection
 at `https://shareartifacts.dev/api/mcp` without installing this package or
 creating a permanent token.
+
+After sign-in, refresh the hosted tool list. For a deck, look for
+`get_recipe` and `publish_presentation`. If your client cannot refresh the list,
+ask your agent to call `get_recipe` with no arguments on the hosted connection.
+You can check setup without publishing a test page or opening your library.
+A successful recipe lookup alone does not establish permission to publish.
 
 ## Cursor: hosted OAuth connection
 
@@ -73,8 +87,14 @@ Cursor web agent have not been independently verified.
 
 ## Personal-token fallback
 
-Use this package when your MCP client does not support the hosted OAuth flow.
-It requires Node.js 20.19 or newer and `npx`:
+Use `@aiformasses/mcp-server` when your MCP client does not support the hosted
+OAuth flow. If you can list pages but cannot find `publish_presentation`,
+check the package version in the client's configuration. Version 0.1.0
+lacks both `publish_presentation` and `get_recipe`. Compare the package and
+API address with the examples below. Keep your token private and leave
+unrelated servers alone. [Check missing deck tools](https://shareartifacts.dev/connect#deck-tools).
+
+The local connector requires Node.js 20.19 or newer and `npx`:
 
 ```bash
 node --version
@@ -88,10 +108,10 @@ share/artifacts cannot display the token again.
 
 ### Codex
 
-Add the server to `~/.codex/config.toml`, then restart only the `share-html` MCP
-entry from Codex settings. The first start downloads the pinned package through
-`npx`. The `share-html` entry name is a stable compatibility identifier; it does
-not change the share/artifacts product name.
+In `~/.codex/config.toml`, update the existing local connector under its
+current name or add a new entry under an unused name. The example uses
+`share-html`. Restart only the entry you configured and check its tool list.
+The first start downloads the pinned package through `npx`.
 
 ```toml
 [mcp_servers."share-html"]
@@ -127,11 +147,18 @@ create another.
 
 ## Tools
 
-The repository version exposes `get_recipe`, `publish_html`,
-`publish_presentation`, `update_page`, `get_page`, `list_pages`, `publish_page`,
-`unpublish_page`, `delete_page`, `preview_artifact_style`,
-`set_artifact_style`, `get_artifact_style`, `list_templates`, `get_template`,
-`preview_template`, and `save_template`.
+The [tool reference](https://shareartifacts.dev/mcp#tool-reference) explains
+the inputs and permissions for each operation. Check the tools available
+on your connection.
+
+- Get guidance and prepare diagrams with `get_recipe` and `generate_diagram`.
+- Publish with `publish_html` or `publish_presentation`.
+- Find and revise artifacts with `list_pages`, `get_page` and `update_page`.
+- Restore, take down or delete with `publish_page`, `unpublish_page` and `delete_page`.
+- Manage access with `get_page_sharing`, `set_page_sharing` and `end_current_viewing_sessions`.
+- Reuse a style with `get_artifact_style`, `preview_artifact_style` and `set_artifact_style`.
+- Work with saved examples using `list_templates`, `get_template`, `preview_template` and `save_template`.
+
 Call `get_recipe` without arguments to discover the first-party catalog; pass a
 `recipeId` and optional integer `version` for the complete reviewed recipe.
 
@@ -195,9 +222,8 @@ deployment, and the stdio package requires a separate npm release.
 
 ### Private presentation templates
 
-The current repository adds four tools for an owner's reusable example decks.
-This documents the local implementation; it does not claim an npm release or
-hosted deployment. Check your connection's tool list for availability.
+You can preview and save an example deck for your own use. Check your
+connection’s tool list for the four template tools below.
 
 1. Submit `name`, `description`, and a complete presentation `html` to
    `preview_template`. Optional `designNotes` explain the visual choices;
@@ -308,9 +334,11 @@ update. Do not recreate the saved style, remove the reference, or switch to
 generic HTML publishing automatically. A known rejected publish reports
 `not_published`; a transport failure still leaves publication state unknown.
 
-For slides, decks, pitch decks, talks, lessons, and keynote-style requests, call
-`get_recipe` with `recipeId: "presentation-deck"` before authoring, then use
-`publish_presentation`. The agent owns the cumulative narrative, concise copy,
+### Preview a deck before publishing
+
+Before authoring slides, call `get_recipe` to find the recipe that fits the
+task. Use `presentation-deck` for a general talk. After review and approval,
+use `publish_presentation`. The agent owns the cumulative narrative, concise copy,
 accessible HTML/CSS, responsive and print behavior, and visual inspection of
 every slide. share/artifacts owns sanitization, post-sanitization structural
 validation, persistence, access control, CSP, and presentation controls. A
@@ -331,14 +359,25 @@ tell the user that visual QA was not completed rather than claiming
 verification; publishing may proceed with that disclosure.
 
 `publish_presentation` defaults to schema version 1 and a 16:9 stage; 4:3 is
-also supported:
+also supported. Here are complete arguments for a fictional two-slide deck.
+Calling the tool saves a private deck in this example and uses a publishing
+action on success. To preview it first, give your agent the JSON below and
+ask it to do just this step.
+
+> Save the decoded `html` value as a new local HTML file. Show me both slides
+> in a browser. Do not publish or change any settings.
 
 ```json
 {
-  "title": "Q4 strategy",
-  "html": "<!doctype html><html>...</html>",
-  "presentation": { "schemaVersion": 1, "aspectRatio": "16:9" },
-  "sharing": { "mode": "public" }
+  "title": "Friday support coverage",
+  "html": "<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'><title>Friday support coverage</title><style>body{margin:0;font:clamp(18px,3vw,36px)/1.4 system-ui;color:#153d42}section{box-sizing:border-box;min-height:100vh;padding:7vw;display:grid;align-content:center;background:#fff9ed;border-left:1.4vw solid #f4ad43}section+section{background:#153d42;color:white}h1,h2{font-size:1.65em;line-height:1.1;margin:0;text-wrap:balance}p{max-width:40ch}@media print{@page{size:1280px 720px;margin:0}section{break-before:page;min-height:0;background:white!important;color:black!important}}</style></head><body><main class='share-presentation'><section class='share-slide' id='slide-1' aria-labelledby='need'><h1 id='need'>Friday needs 12 hours of coverage</h1><p>Two people can each cover up to eight hours.</p></section><section class='share-slide' id='slide-2' aria-labelledby='ask'><h2 id='ask'>Can we split Friday evenly?</h2><p>Six hours each leaves two hours per person in reserve. Approval is pending.</p></section></main></body></html>",
+  "presentation": {
+    "schemaVersion": 1,
+    "aspectRatio": "16:9"
+  },
+  "sharing": {
+    "mode": "private"
+  }
 }
 ```
 
